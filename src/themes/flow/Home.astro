@@ -1,0 +1,244 @@
+---
+import Layout from './Layout.astro';
+import Pic from '../../components/Pic.astro';
+import Arrow from '../../components/Arrow.astro';
+import { site, experience, earlier, education, skills, awards } from '../../data/site';
+import { featured, more } from '../../data/projects';
+import { builds } from '../../data/builds';
+import suit from '../../assets/me/suit.jpg';
+---
+
+<Layout>
+  <section class="hero">
+    <div class="hero-copy">
+      <h1 class="display">{site.name}</h1>
+      <p class="lead">{site.lead}</p>
+      <div class="actions">
+        <a class="btn btn-paint" href="#work">See the work <Arrow /></a>
+        <a href={`mailto:${site.email}`}>Email me</a>
+      </div>
+    </div>
+
+    <div class="tunnel" data-flow="live">
+      <svg class="flow" aria-hidden="true"></svg>
+      <div class="stage" data-stage data-body>
+        {
+          featured.map((p, i) => (
+            <a class:list={['slide body', { 'is-active': i === 0 }]} data-slide href={`/work/${p.slug}/`}>
+              <div class:list={['shot', { 'is-plot': p.card.plot }]}>
+                <Pic src={p.card.src} alt={p.card.alt} sizes="(min-width: 900px) 42vw, 90vw" max={1200} eager={i === 0} />
+              </div>
+              <div class="body-bar">
+                <span class="name">{p.title}</span>
+                <span class="small num">
+                  {p.readout[0].value} {p.readout[0].label} · {p.readout[1].value} {p.readout[1].label}
+                </span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+
+    <nav class="hero-index" aria-label="Featured work">
+      <ul>
+        {
+          featured.map((p, i) => (
+            <li>
+              <a class:list={{ 'is-active': i === 0 }} data-pick href={`/work/${p.slug}/`}>
+                <b>{p.title}</b>
+                <span class="small quiet">{p.short}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </section>
+
+  <section id="work" class="section">
+    <h2 class="title wrap">Selected work</h2>
+    {
+      featured.map((p) => (
+        <article class="run">
+          <div class="tunnel" data-flow>
+            <svg class="flow" aria-hidden="true" />
+            <a class="body" data-body href={`/work/${p.slug}/`} aria-label={`${p.title} case study`}>
+              <div class:list={['shot', { 'is-plot': p.card.plot }]}>
+                <Pic src={p.card.src} alt={p.card.alt} sizes="(min-width: 900px) 40vw, 72vw" max={1200} />
+                {p.loop && <video muted loop playsinline preload="none" poster={p.video?.poster.src} data-loop={p.loop} aria-hidden="true" />}
+              </div>
+            </a>
+          </div>
+          <div class="run-panel" data-arrive>
+            <h3>
+              <a href={`/work/${p.slug}/`}>{p.title}</a>
+            </h3>
+            <p class="meta small quiet">
+              {p.kind} · {p.period}
+            </p>
+            <p class="sum">{p.summary}</p>
+            <dl class="readout">
+              {p.readout.map((r) => (
+                <div>
+                  <dt>{r.value}</dt>
+                  <dd>{r.label}</dd>
+                </div>
+              ))}
+            </dl>
+            <a class="arrow-link" href={`/work/${p.slug}/`}>
+              Read the case study <Arrow />
+            </a>
+          </div>
+        </article>
+      ))
+    }
+  </section>
+
+  <section id="experience" class="field on-carbon">
+    <div class="wrap">
+      <h2 class="title" style="margin-bottom: clamp(40px, 5vw, 72px)">Experience</h2>
+      <div class="roles">
+        {
+          experience.map((r) => (
+            <article class="role" data-arrive>
+              <p class="role-when small quiet num">
+                {r.dates}
+                <br />
+                {r.place}
+              </p>
+              <div class="role-what">
+                <h3>{r.title}</h3>
+                <p class="quiet">{r.org}</p>
+              </div>
+              <div class="role-points">
+                {r.points.map((pt) => (
+                  <p>{pt}</p>
+                ))}
+                {r.link && (
+                  <a class="arrow-link" href={r.link.href}>
+                    {r.link.label} <Arrow />
+                  </a>
+                )}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <h2 class="title">More work</h2>
+    <ul class="more">
+      {
+        more.map((p) => (
+          <li data-arrive>
+            <a href={`/work/${p.slug}/`}>
+              <div class="shot">
+                <Pic src={p.card.src} alt={p.card.alt} sizes="(min-width: 760px) 30vw, 92vw" max={800} />
+              </div>
+              <h3>{p.title}</h3>
+              <p class="small quiet">
+                {p.short} · {p.period}
+              </p>
+              <p class="small">{p.status}</p>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="field on-paint">
+    <div class="wrap">
+      <h2 class="title" style="margin-bottom: clamp(32px, 4vw, 56px)">Earlier builds</h2>
+      <ul class="builds">
+        {
+          builds.map((b, i) => (
+            <li class="build">
+              <div class="shot">
+                <Pic src={b.src} alt={b.alt} sizes={i === 0 ? '(min-width: 760px) 62vw, 92vw' : '(min-width: 760px) 30vw, 92vw'} max={i === 0 ? 1600 : 800} />
+              </div>
+              <h3>{b.title}</h3>
+              <p>{b.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="roles" style="margin-top: clamp(56px, 7vw, 104px)">
+        {
+          earlier.map((r) => (
+            <article class="role">
+              <p class="role-when small num">
+                {r.dates}
+                <br />
+                {r.place}
+              </p>
+              <div class="role-what">
+                <h3>{r.title}</h3>
+                <p>{r.org}</p>
+              </div>
+              <div class="role-points">
+                {r.points.map((pt) => (
+                  <p>{pt}</p>
+                ))}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="section wrap">
+    <h2 class="title">About</h2>
+    <div class="about">
+      <div class="about-photo">
+        <Pic src={suit} alt="Abhay Chauhan standing on a quiet street in a dark suit and an orange tie." sizes="(min-width: 900px) 30vw, 320px" max={800} />
+      </div>
+      <div class="about-text prose">
+        <p class="statement">Most of what I build sits where software meets something physical or hostile.</p>
+        <p>
+          I am a computer science student at Georgia Tech, class of 2028, on the Intelligence and Cybersecurity threads. This year that has meant
+          firmware pulled apart in Ghidra, a tracker that has to keep hold of an object it can no longer see, and cloud logs written by someone
+          trying not to be noticed.
+        </p>
+        <p>
+          Before Georgia Tech I went through the magnet program at Wheeler High School in Marietta, where I founded the school’s BEST Robotics team
+          and captained ultimate frisbee.
+        </p>
+        <p>
+          Away from the keyboard, I love ultimate frisbee, basketball, pickleball, travelling with my family, and root for McLaren in
+          Formula 1.
+        </p>
+      </div>
+      <div class="facts">
+        <div>
+          <h3>Education</h3>
+          <ul>
+            <li>{education.school}</li>
+            <li>{education.degree}</li>
+            <li class="num">{education.dates}</li>
+            <li>Threads: {education.threads}</li>
+            <li class="num">GPA {education.gpa}</li>
+          </ul>
+          <h3 style="margin-top: 32px">Recognition</h3>
+          <ul>
+            {awards.map((a) => <li>{a}</li>)}
+          </ul>
+        </div>
+        <div class="skills">
+          {
+            skills.map((s) => (
+              <div>
+                <h3>{s.group}</h3>
+                <p>{s.items.join(', ')}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

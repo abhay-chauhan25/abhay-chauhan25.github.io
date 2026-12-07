@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+*.local.json
+.taste-skill/
+# working notes and design-tool files stay local
+.impeccable/
+PRODUCT.md

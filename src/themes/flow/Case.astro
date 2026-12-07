@@ -1,0 +1,171 @@
+---
+import Layout from './Layout.astro';
+import Pic from '../../components/Pic.astro';
+import Arrow from '../../components/Arrow.astro';
+import { projects, type Project } from '../../data/projects';
+
+interface Props {
+  project: Project;
+}
+const { project: p } = Astro.props;
+const next = projects[(projects.indexOf(p) + 1) % projects.length];
+const external = (href: string) => href.startsWith('http');
+---
+
+<Layout title={p.title} description={p.summary}>
+  <article>
+    <header class="case-head">
+      <div class="lede">
+        <h1 class="display">{p.title}</h1>
+        <p class="statement">{p.headline}</p>
+        <p class="sum">{p.summary}</p>
+        {
+          p.links.length > 0 && (
+            <div class="actions">
+              {p.links.map((l, i) =>
+                i === 0 ? (
+                  <a class="btn btn-paint" href={l.href} rel={external(l.href) ? 'noopener' : undefined}>
+                    {l.label} <Arrow />
+                  </a>
+                ) : (
+                  <a href={l.href} rel={external(l.href) ? 'noopener' : undefined}>
+                    {l.label}
+                  </a>
+                ),
+              )}
+            </div>
+          )
+        }
+      </div>
+      <dl class="case-meta">
+        <div>
+          <dt>{p.kind}</dt>
+          <dd class="num">{p.period}</dd>
+        </div>
+        <div>
+          <dt>Role</dt>
+          <dd>{p.role}</dd>
+        </div>
+        <div>
+          <dt>Status</dt>
+          <dd>{p.status}</dd>
+        </div>
+        <div>
+          <dt>Built with</dt>
+          <dd>{p.stack.join(', ')}</dd>
+        </div>
+      </dl>
+    </header>
+
+    <div class="case-cover tunnel" data-flow="live">
+      <svg class="flow" aria-hidden="true"></svg>
+      <figure class:list={['body', { 'is-narrow': p.cover.narrow, 'is-plot': p.cover.plot }]} data-body>
+        <Pic src={p.cover.src} alt={p.cover.alt} sizes={p.cover.narrow ? '380px' : '(min-width: 1100px) 1040px, 92vw'} max={2000} eager />
+        {p.cover.caption && <figcaption>{p.cover.caption}</figcaption>}
+      </figure>
+    </div>
+
+    <section class="readout-band on-carbon wrap" aria-label="Measured">
+      <dl class="readout">
+        {
+          p.readout.map((r) => (
+            <div>
+              <dt>{r.value}</dt>
+              <dd>{r.label}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    {
+      p.video && (
+        <section class="case-section">
+          <h2>Watch it run</h2>
+          <figure class="fig video" style="grid-column: 6 / -1">
+            <video controls preload="none" playsinline poster={p.video.poster.src} width="1280" height="720">
+              <source src={p.video.src} type="video/mp4" />
+            </video>
+            <figcaption>{p.video.caption}</figcaption>
+          </figure>
+        </section>
+      )
+    }
+
+    {
+      p.sections.map((s) => (
+        <section class="case-section">
+          <h2>{s.heading}</h2>
+          {s.body && (
+            <div class="prose" data-arrive>
+              {s.body.map((para) => (
+                <p>{para}</p>
+              ))}
+            </div>
+          )}
+          {s.items && (
+            <dl class="points" data-arrive>
+              {s.items.map((it) => (
+                <div>
+                  <dt>{it.title}</dt>
+                  <dd>{it.text}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {s.compare && (
+            <figure class="fig figs is-single">
+              <div class="compare" data-compare>
+                <Pic src={s.compare.before.src} alt={s.compare.before.alt} sizes="(min-width: 1100px) 1120px, 92vw" />
+                <div class="after">
+                  <Pic src={s.compare.after.src} alt={s.compare.after.alt} sizes="(min-width: 1100px) 1120px, 92vw" />
+                </div>
+                <span class="tag tag-a">Default</span>
+                <span class="tag tag-b">With the fix</span>
+                <input type="range" min="0" max="100" value="50" aria-label="Slide between the default tracker and the fix" />
+              </div>
+              <figcaption>{s.compare.caption}</figcaption>
+            </figure>
+          )}
+          {s.figures && (
+            <div class:list={['figs', { 'is-single': s.figures.length === 1 }]}>
+              {s.figures.map((f) => (
+                <figure class:list={['fig', { 'is-narrow': f.narrow, 'is-plot': f.plot }]}>
+                  <div class="frame">
+                    <Pic
+                      src={f.src}
+                      alt={f.alt}
+                      sizes={f.narrow ? '340px' : s.figures!.length === 1 ? '(min-width: 1100px) 1120px, 92vw' : '(min-width: 900px) 46vw, 92vw'}
+                    />
+                  </div>
+                  {f.caption && <figcaption>{f.caption}</figcaption>}
+                </figure>
+              ))}
+            </div>
+          )}
+        </section>
+      ))
+    }
+
+    {
+      p.notes && (
+        <section class="case-section">
+          <h2>Notes</h2>
+          <div class="prose notes">
+            {p.notes.map((n) => (
+              <p>{n}</p>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </article>
+
+  <a class="next on-paint" href={`/work/${next.slug}/`}>
+    <span class="small">Next</span>
+    <span class="display">
+      {next.title}
+      <Arrow />
+    </span>
+  </a>
+</Layout>

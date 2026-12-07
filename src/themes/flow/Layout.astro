@@ -1,0 +1,84 @@
+---
+import './flow.css';
+import { site } from '../../data/site';
+import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+}
+const { title, description = site.description, image } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · Security, robotics and AI software`;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    {image && <meta property="og:image" content={new URL(image, site.url).href} />}
+    <meta name="theme-color" content="#e7e8e3" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="masthead">
+      <a class="name" href="/">{site.name}</a>
+      <nav aria-label="Site">
+        <ul>
+          <li><a href="/#work">Work</a></li>
+          <li><a href="/#experience">Experience</a></li>
+          <li><a href="/#about">About</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer id="contact" class="contact on-carbon tunnel" data-flow>
+      <svg class="flow" aria-hidden="true"></svg>
+      <div class="wrap">
+        <h2 class="display" data-body="plain">Get in touch</h2>
+        <a class="mail" href={`mailto:${site.email}`}>{site.email}</a>
+        <ul class="links">
+          <li><a href={site.linkedin}>LinkedIn</a></li>
+          <li><a href={site.github}>GitHub</a></li>
+          <li><a href="/alley/">See the other design</a></li>
+        </ul>
+        <div class="colophon small quiet">
+          <p>{site.name}. Atlanta, Georgia.</p>
+          <p>Built with Astro. Set in Archivo. The orange is for McLaren.</p>
+        </div>
+      </div>
+    </footer>
+    <script>
+      import './flow.ts';
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              e.target.classList.add('is-in');
+              io.unobserve(e.target);
+            }
+          }
+        },
+        { rootMargin: '0px 0px -12% 0px' },
+      );
+      document.querySelectorAll('[data-arrive]').forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>

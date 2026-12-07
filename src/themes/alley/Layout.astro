@@ -1,0 +1,107 @@
+---
+import './alley.css';
+import display from '@fontsource/league-gothic/files/league-gothic-latin-400-normal.woff2?url';
+import Icon from './Icon.astro';
+import Pic from '../../components/Pic.astro';
+import { site } from '../../data/site';
+import lanterns from '../../assets/alley/yakitori-alley.jpg';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** which rail entry is lit on pages that do not scroll through the sections */
+  current?: 'home' | 'work';
+}
+const { title, description = site.description, current = 'home' } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · Security, robotics and AI software`;
+
+const nav = [
+  { id: 'home', label: 'Home', href: '/alley/#top', icon: 'home' },
+  { id: 'work', label: 'Work', href: '/alley/#work', icon: 'layers' },
+  { id: 'experience', label: 'Experience', href: '/alley/#experience', icon: 'briefcase' },
+  { id: 'about', label: 'About', href: '/alley/#about', icon: 'user' },
+  { id: 'contact', label: 'Contact', href: '#contact', icon: 'mail' },
+] as const;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#08080a" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={display} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="rail">
+      <a class="brand" href="/alley/">
+        <span class="brand-name">Abhay <span>Chauhan</span></span>
+        <span class="brand-sub">Work index</span>
+      </a>
+      <nav aria-label="Site">
+        <ul>
+          {
+            nav.map((n) => (
+              <li>
+                <a href={n.href} data-spy={n.id} aria-current={n.id === current ? 'true' : undefined}>
+                  <Icon name={n.icon} />
+                  <span>{n.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <div class="rail-foot">
+        <p class="rail-note">
+          <Icon name="cap" />
+          <span>Georgia Tech<br />Class of 2028</span>
+        </p>
+        <p class="rail-clock">
+          <span>Atlanta</span>
+          <time data-clock>Eastern time</time>
+        </p>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer id="contact" class="contact" data-section="contact">
+      <div class="contact-photo" aria-hidden="true">
+        <Pic src={lanterns} alt="" sizes="100vw" max={1600} />
+      </div>
+      <div class="contact-in">
+        <h2 class="mega worn"><span>Get in</span> <span class="hot">touch.</span></h2>
+        <p class="contact-lead">Internships, research and anything on these floors you would like to ask about.</p>
+        <div class="actions">
+          <a class="btn btn--red btn--plain" href={`mailto:${site.email}`}>
+            {site.email}
+            <Icon name="chevron" />
+          </a>
+          <a class="btn" href={site.linkedin} rel="noopener">LinkedIn <Icon name="chevron" /></a>
+          <a class="btn" href={site.github} rel="noopener">GitHub <Icon name="chevron" /></a>
+        </div>
+      </div>
+      <div class="colophon">
+        <p>{site.name}. Atlanta, Georgia.</p>
+        <p>
+          Photographs: <a href="https://commons.wikimedia.org/wiki/File:Osaka_back_alley.jpg">Osaka back alley</a> by Masashi Wakui and{' '}
+          <a href="https://commons.wikimedia.org/wiki/File:Yakitori_alley,_Shinjuku-ku,_Japan_(Unsplash).jpg">Yakitori alley, Shinjuku</a>{' '}
+          by Alexandre Chambon, both CC0, via Wikimedia Commons.
+        </p>
+        <p>Built with Astro. The orange lantern is for McLaren. <a href="/">See the other design</a></p>
+      </div>
+    </footer>
+    <script>
+      import './alley.ts';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,333 @@
+---
+import Layout from './Layout.astro';
+import Icon from './Icon.astro';
+import Pic from '../../components/Pic.astro';
+import { site, experience, earlier, education, skills, awards } from '../../data/site';
+import { projects, featured, more } from '../../data/projects';
+import { builds } from '../../data/builds';
+import { floors, lamp } from './floors';
+import alleyPhoto from '../../assets/alley/osaka-back-alley.jpg';
+import suit from '../../assets/me/suit.jpg';
+
+const fit = (slug: string, title: string) => `--n:${title.length};--cw:${floors[slug].cw}`;
+const quick = [
+  { label: 'Experience', text: 'Research and industry.', href: '#experience', icon: 'clock', tone: 'red' },
+  { label: 'Builds', text: 'CAD and robots.', href: '#builds', icon: 'star', tone: 'violet' },
+  { label: 'About', text: 'Who I am.', href: '#about', icon: 'user', tone: 'blue' },
+  { label: 'Contact', text: 'Email and links.', href: '#contact', icon: 'mail', tone: 'orange' },
+] as const;
+---
+
+<Layout>
+  <section id="top" class="hero" data-section="home">
+    <div class="hero-photo">
+      <Pic
+        src={alleyPhoto}
+        alt="A narrow back alley at night in the rain, lit red by shop signs, with someone walking away under a clear umbrella."
+        sizes="(min-width: 1000px) 88vw, 160vw"
+        max={2000}
+        eager
+      />
+    </div>
+
+    <div class="hero-copy">
+      <h1 class="mega worn">
+        <span>Abhay</span>
+        <span>Chauhan,</span>
+        <span class="hot">indexed.</span>
+      </h1>
+      <p class="hero-lead">{site.lead}</p>
+      <div class="actions">
+        <a class="btn btn--red" href="#work">See the work <Icon name="chevron" /></a>
+        <a class="btn" href={`mailto:${site.email}`}>Email me <Icon name="chevron" /></a>
+      </div>
+    </div>
+
+    <div class="hero-side" data-stage>
+      <ol class="board" aria-label="Every project, by floor">
+        {
+          projects.map((p, i) => (
+            <li>
+              <a class:list={['board-row', { 'is-on': i === 0 }]} href={`/alley/work/${p.slug}/`} data-pick={p.slug}>
+                <span class="board-floor">{floors[p.slug].floor}</span>
+                <span class:list={['plate', floors[p.slug].plate]} style={fit(p.slug, p.title)}>
+                  <span>{p.title}</span>
+                </span>
+                <span class="board-meta">
+                  <span>{p.kind}</span>
+                  <span>{p.period}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="feature">
+        {
+          projects.map((p, i) => (
+            <article class:list={['feature-slide', { 'is-on': i === 0 }]} data-slide={p.slug}>
+              <div class:list={['feature-shot', { 'is-plot': p.card.plot }]}>
+                <Pic src={p.card.src} alt="" sizes="(min-width: 1000px) 440px, 92vw" max={800} eager={i === 0} />
+              </div>
+              <div class="feature-body">
+                <p class="feature-title">{p.title}</p>
+                <p class="feature-floor">
+                  {floors[p.slug].floor} <span>{p.short}</span>
+                </p>
+                <p class="feature-status">
+                  <i class:list={['lamp', lamp(p.status)]} />
+                  {p.status.split('.')[0]}
+                </p>
+                <a class="btn btn--red" href={`/alley/work/${p.slug}/`}>
+                  View case study <Icon name="chevron" />
+                </a>
+              </div>
+            </article>
+          ))
+        }
+        <div class="dots" role="group" aria-label="Choose a project to preview">
+          {
+            projects.map((p, i) => (
+              <button type="button" data-dot={p.slug} aria-label={`Preview ${p.title}`} aria-pressed={i === 0 ? 'true' : 'false'} />
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <nav class="quick" aria-label="On this page">
+      {
+        quick.map((q) => (
+          <a class:list={['qcard', `tone-${q.tone}`]} href={q.href}>
+            <Icon name={q.icon} />
+            <span class="qcard-text">
+              <b>{q.label}</b>
+              <span>{q.text}</span>
+            </span>
+            <Icon name="chevron" />
+          </a>
+        ))
+      }
+    </nav>
+
+    <a class="gridcard" href="#about">
+      <span class="gridcard-text">
+        <b>Georgia Tech, Atlanta</b>
+        <span>{education.degree}</span>
+        <span class="hot">GPA {education.gpa}</span>
+      </span>
+      <svg class="gridcard-map" viewBox="0 0 260 170" fill="none" aria-hidden="true">
+        <g stroke="currentColor" stroke-width="0.6">
+          <ellipse cx="150" cy="96" rx="34" ry="20"></ellipse>
+          <ellipse cx="150" cy="96" rx="72" ry="42"></ellipse>
+          <ellipse cx="150" cy="96" rx="116" ry="68"></ellipse>
+          <ellipse cx="150" cy="96" rx="168" ry="98"></ellipse>
+          <path d="M150 96 300 40M150 96 290 150M150 96 190 -20M150 96 210 210M150 96 90 -20M150 96 60 210M150 96 -20 40M150 96 -10 150"></path>
+        </g>
+        <path class="pinmark" d="M150 100s9-7.800 9-15.200a9 9 0 1 0-18 0c0 7.400 9 15.200 9 15.200Z"></path>
+        <circle cx="150" cy="84.500" r="3" fill="#fff"></circle>
+        <circle class="node node--blue" cx="206" cy="52" r="3"></circle>
+        <circle class="node node--violet" cx="238" cy="34" r="2.600"></circle>
+        <circle class="node node--blue" cx="92" cy="44" r="2.600"></circle>
+        <circle class="node node--violet" cx="72" cy="112" r="2.600"></circle>
+        <circle class="node node--orange" cx="216" cy="138" r="3"></circle>
+        <circle class="node node--violet" cx="244" cy="96" r="2.600"></circle>
+      </svg>
+    </a>
+  </section>
+
+  <section id="work" class="section" data-section="work">
+    <header class="head">
+      <h2 class="mega">Selected <span class="hot">work.</span></h2>
+      <p class="head-note">Five floors up. Each one opens onto a full case study.</p>
+    </header>
+    <div class="levels">
+      {
+        featured.map((p) => (
+          <article class="level" data-rise>
+            <a class:list={['level-shot', { 'is-plot': p.card.plot }]} href={`/alley/work/${p.slug}/`} aria-label={`${p.title} case study`}>
+              <Pic src={p.card.src} alt={p.card.alt} sizes="(min-width: 1000px) 46vw, 92vw" max={1200} />
+              {p.loop && <video muted loop playsinline preload="none" data-loop={p.loop} aria-hidden="true" class="loop" />}
+            </a>
+            <div class="level-body">
+              <p class="tagline">
+                <b>{floors[p.slug].floor}</b>
+                {p.kind} · {p.period}
+              </p>
+              <h3 class="level-title">
+                <a href={`/alley/work/${p.slug}/`}>{p.title}</a>
+              </h3>
+              <p class="level-headline">{p.headline}</p>
+              <p class="level-sum">{p.summary}</p>
+              <dl class="readout">
+                {p.readout.map((r) => (
+                  <div>
+                    <dt>{r.value}</dt>
+                    <dd>{r.label}</dd>
+                  </div>
+                ))}
+              </dl>
+              <a class="btn btn--red" href={`/alley/work/${p.slug}/`}>
+                View case study <Icon name="chevron" />
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <header class="head head--sub">
+      <h2 class="mega mega--sm">Also in the <span class="hot">building.</span></h2>
+    </header>
+    <ul class="units">
+      {
+        more.map((p) => (
+          <li data-rise>
+            <a class="unit" href={`/alley/work/${p.slug}/`}>
+              <span class:list={['unit-shot', { 'is-plot': p.card.plot }]}>
+                <Pic src={p.card.src} alt={p.card.alt} sizes="(min-width: 1000px) 28vw, 92vw" max={800} />
+              </span>
+              <span class="tagline">
+                <b>{floors[p.slug].floor}</b>
+                {p.kind} · {p.period}
+              </span>
+              <span class="unit-title">{p.title}</span>
+              <span class="unit-sum">{p.headline}</span>
+              <span class="unit-status">
+                <i class:list={['lamp', lamp(p.status)]} />
+                {p.status.split('.')[0]}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section id="experience" class="section" data-section="experience">
+    <header class="head">
+      <h2 class="mega">Experience<span class="hot">.</span></h2>
+    </header>
+    <div class="ledger">
+      {
+        experience.map((r) => (
+          <article class="entry" data-rise>
+            <p class="entry-when">
+              <b>{r.dates}</b>
+              <span>{r.place}</span>
+            </p>
+            <div class="entry-what">
+              <h3>{r.title}</h3>
+              <p>{r.org}</p>
+            </div>
+            <div class="entry-points">
+              {r.points.map((pt) => (
+                <p>{pt}</p>
+              ))}
+              {r.link && (
+                <a class="more" href={`/alley${r.link.href}`}>
+                  {r.link.label} <Icon name="chevron" />
+                </a>
+              )}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section id="builds" class="section">
+    <header class="head">
+      <h2 class="mega">Earlier <span class="hot">builds.</span></h2>
+      <p class="head-note">Before Georgia Tech: things I designed, printed, wired and drove.</p>
+    </header>
+    <ul class="stalls">
+      {
+        builds.map((b, i) => (
+          <li class="stall" data-rise>
+            <div class="stall-shot">
+              <Pic src={b.src} alt={b.alt} sizes={i < 2 ? '(min-width: 1000px) 44vw, 92vw' : '(min-width: 1000px) 21vw, 92vw'} max={i < 2 ? 1200 : 800} />
+            </div>
+            <h3>{b.title}</h3>
+            <p>{b.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="ledger ledger--quiet">
+      {
+        earlier.map((r) => (
+          <article class="entry">
+            <p class="entry-when">
+              <b>{r.dates}</b>
+              <span>{r.place}</span>
+            </p>
+            <div class="entry-what">
+              <h3>{r.title}</h3>
+              <p>{r.org}</p>
+            </div>
+            <div class="entry-points">
+              {r.points.map((pt) => (
+                <p>{pt}</p>
+              ))}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section id="about" class="section" data-section="about">
+    <header class="head">
+      <h2 class="mega">About<span class="hot">.</span></h2>
+    </header>
+    <div class="about">
+      <div class="about-photo">
+        <Pic src={suit} alt="Abhay Chauhan standing on a quiet street in a dark suit and an orange tie." sizes="(min-width: 1000px) 26vw, 300px" max={800} />
+      </div>
+      <div class="about-text">
+        <p class="statement">Most of what I build sits where software meets something physical or hostile.</p>
+        <p>
+          I am a computer science student at Georgia Tech, class of 2028, on the Intelligence and Cybersecurity threads. This year that has meant
+          firmware pulled apart in Ghidra, a tracker that has to keep hold of an object it can no longer see, and cloud logs written by someone
+          trying not to be noticed.
+        </p>
+        <p>
+          Before Georgia Tech I went through the magnet program at Wheeler High School in Marietta, where I founded the school’s BEST Robotics team
+          and captained ultimate frisbee.
+        </p>
+        <p>
+          Away from the keyboard, I love ultimate frisbee, basketball, pickleball, travelling with my family, and root for McLaren in
+          Formula 1.
+        </p>
+      </div>
+      <div class="facts">
+        <div class="fact">
+          <h3>Education</h3>
+          <ul>
+            <li>{education.school}</li>
+            <li>{education.degree}</li>
+            <li>{education.dates}</li>
+            <li>Threads: {education.threads}</li>
+            <li>GPA {education.gpa}</li>
+          </ul>
+        </div>
+        <div class="fact">
+          <h3>Recognition</h3>
+          <ul>
+            {awards.map((a) => <li>{a}</li>)}
+          </ul>
+        </div>
+        {
+          skills.map((s) => (
+            <div class="fact">
+              <h3>{s.group}</h3>
+              <p>{s.items.join(', ')}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Layout>
